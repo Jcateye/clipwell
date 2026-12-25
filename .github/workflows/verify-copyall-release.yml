@@ -1,0 +1,59 @@
+name: Verify and publish Windows 1.1.0
+on:
+  push:
+    branches: [release/windows-1.1.0]
+    paths: [.github/workflows/verify-copyall-release.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.setup.outputs.sha }}
+    steps:
+      - name: Verify build artifact and installed startup
+        id: setup
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/17840155184/zip" > package.zip
+          if ((Get-FileHash package.zip).Hash -ne "37ad92a9f00fef02431e9e6814c5672b30020c1fd47cb005e7bb2a2135693111") { throw "Artifact digest mismatch" }
+          Expand-Archive package.zip setup
+          $exe = "setup\CopyAll-Setup-1.1.0.exe"
+          $hash = (Get-FileHash $exe).Hash.ToLowerInvariant()
+          "sha=$hash" >> $env:GITHUB_OUTPUT
+          Write-Host "Installer SHA256 $hash"
+          $dir = "$env:RUNNER_TEMP\CopyAll"
+          $install = Start-Process $exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=$dir" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Installation failed" }
+          $app = Start-Process "$dir\Clipwell.exe" -PassThru
+          Start-Sleep -Seconds 7
+          $app.Refresh()
+          if ($app.HasExited) { throw "Unexpected exit $($app.ExitCode)" }
+          if ($app.MainWindowTitle -match 'Error|Exception|Stopped working') { throw "Startup error" }
+          Stop-Process -Id $app.Id
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish only the verified installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.verify.outputs.sha }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17840155184/zip" > package.zip
+          echo '37ad92a9f00fef02431e9e6814c5672b30020c1fd47cb005e7bb2a2135693111  package.zip' | sha256sum -c
+          name=CopyAll-Setup-1.1.0.exe
+          unzip -j package.zip "$name"
+          echo "$SHA  $name" | sha256sum -c
+          gh release create windows-v1.1.0 "$name" --repo "$GITHUB_REPOSITORY" --target e1ad112e113c61882ad97ea82672ade1dd978cd6 --title 'CopyAll for Windows 1.1.0' --notes "Windows x64 installer with the .NET runtime included. Use Ctrl+Alt+C for Translate on Copy and Ctrl+Alt+V for Paste Translation. Both start off. Automatic translation sends copied text to the OpenAI-compatible endpoint you configure. Provider fees may apply. This installer is not Authenticode signed.
+
+          SHA-256 $SHA"
