@@ -20,8 +20,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = "Stop"
-          gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/17840155184/zip" > package.zip
-          if ((Get-FileHash package.zip).Hash -ne "37ad92a9f00fef02431e9e6814c5672b30020c1fd47cb005e7bb2a2135693111") { throw "Artifact digest mismatch" }
+          gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/17839008891/zip" > package.zip
+          if ((Get-FileHash package.zip).Hash -ne "85a65701dce87127d54f519b3fba2122dfa440ec83865a712698bc60702624d4") { throw "Artifact digest mismatch" }
           Expand-Archive package.zip setup
           $exe = "setup\CopyAll-Setup-1.1.0.exe"
           $hash = (Get-FileHash $exe).Hash.ToLowerInvariant()
@@ -52,11 +52,11 @@ jobs:
           SHA: ${{ needs.verify.outputs.sha }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17840155184/zip" > package.zip
-          echo '37ad92a9f00fef02431e9e6814c5672b30020c1fd47cb005e7bb2a2135693111  package.zip' | sha256sum -c
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17839008891/zip" > package.zip
+          echo '85a65701dce87127d54f519b3fba2122dfa440ec83865a712698bc60702624d4  package.zip' | sha256sum -c
           name=CopyAll-Setup-1.1.0.exe
           unzip -j package.zip "$name"
           echo "$SHA  $name" | sha256sum -c
-          gh release create windows-v1.1.0 "$name" --repo "$GITHUB_REPOSITORY" --target e1ad112e113c61882ad97ea82672ade1dd978cd6 --title 'CopyAll for Windows 1.1.0' --notes "Windows x64 installer with the .NET runtime included. Use Ctrl+Alt+C for Translate on Copy and Ctrl+Alt+V for Paste Translation. Both start off. Automatic translation sends copied text to the OpenAI-compatible endpoint you configure. Provider fees may apply. This installer is not Authenticode signed.
+          gh release create windows-v1.1.0 "$name" --repo "$GITHUB_REPOSITORY" --target 0e25ade3ec43a46b41d102fbf487d3f20ee6c9aa --title 'CopyAll for Windows 1.1.0' --notes "Windows x64 installer with the .NET runtime included. Use Ctrl+Alt+C for Translate on Copy and Ctrl+Alt+V for Paste Translation. Both start off. Automatic translation sends copied text to the OpenAI-compatible endpoint you configure. Provider fees may apply. This installer is not Authenticode signed.
 
           SHA-256 $SHA"
