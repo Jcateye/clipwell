@@ -33,7 +33,10 @@ jobs:
           $app = Start-Process "$dir\Clipwell.exe" -PassThru
           Start-Sleep -Seconds 7
           $app.Refresh()
-          if ($app.HasExited) { throw "Unexpected exit $($app.ExitCode)" }
+          if ($app.HasExited) {
+            Get-WinEvent -FilterHashtable @{LogName='Application';ProviderName='.NET Runtime'} -MaxEvents 3 -ErrorAction Continue | ForEach-Object { $_.Message }
+            throw "Unexpected exit $($app.ExitCode)"
+          }
           if ($app.MainWindowTitle -match 'Error|Exception|Stopped working') { throw "Startup error" }
           Stop-Process -Id $app.Id
   publish:
