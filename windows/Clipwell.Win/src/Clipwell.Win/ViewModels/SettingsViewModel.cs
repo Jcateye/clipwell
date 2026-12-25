@@ -27,6 +27,18 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string _hotkeyDisplayText = "";
     [ObservableProperty] private string _hotkeyStatusMessage = "";
 
+    public IReadOnlyList<string> Languages => CopyTranslation.Languages;
+    [ObservableProperty] private bool _translateOnCopy;
+    [ObservableProperty] private bool _pasteTranslation;
+    [ObservableProperty] private bool _reverseAutomatically;
+    [ObservableProperty] private string _copySource = "";
+    [ObservableProperty] private string _copyTarget = "";
+    [ObservableProperty] private string _copyShortcut = "";
+    [ObservableProperty] private string _pasteShortcut = "";
+
+    [RelayCommand]
+    private void SwapLanguages() => (CopySource, CopyTarget) = (CopyTarget, CopySource);
+
     // Pro / AI
     [ObservableProperty] private bool _proEnabled;
     [ObservableProperty] private bool _proAIEnabled;
@@ -50,12 +62,24 @@ public partial class SettingsViewModel : ObservableObject
         _aiService = aiService;
         hotkeyService.RegistrationFailed += (_, hotkey) =>
             HotkeyStatusMessage = $"Hotkey {hotkey.DisplayText} is in use by another app.";
+        settings.SettingsChanged += (_, _) => {
+            TranslateOnCopy = settings.Current.TranslateOnCopy;
+            PasteTranslation = settings.Current.PasteTranslation;
+            MonitoringPaused = settings.Current.MonitoringPaused;
+        };
         LoadFromSettings();
     }
 
     private void LoadFromSettings()
     {
         var current = _settings.Current;
+        TranslateOnCopy = current.TranslateOnCopy;
+        PasteTranslation = current.PasteTranslation;
+        ReverseAutomatically = current.ReverseAutomatically;
+        CopySource = current.CopySource;
+        CopyTarget = current.CopyTarget;
+        CopyShortcut = current.CopyTranslationHotkey.DisplayText;
+        PasteShortcut = current.PasteTranslationHotkey.DisplayText;
         HistoryMaxCount = current.HistoryMaxCount;
         MonitoringPaused = current.MonitoringPaused;
         LaunchAtLoginEnabled = _startupService.IsEnabled;
@@ -78,13 +102,28 @@ public partial class SettingsViewModel : ObservableObject
         ProVocabularyEnabled = current.ProVocabularyEnabled;
     }
 
-    [RelayCommand]
-    private void Save()
+    public bool Save()
     {
+        if (CopySource == CopyTarget || !Languages.Contains(CopySource) || !Languages.Contains(CopyTarget))
+        {
+            HotkeyStatusMessage = "Choose two different languages.";
+            return false;
+        }
+        if (TranslateOnCopy && (!ProEnabled || !ProAIEnabled || !CopyTranslation.ValidEndpoint(ProAIBaseUrl) || string.IsNullOrWhiteSpace(ProAIModel)))
+        {
+            HotkeyStatusMessage = "Enable AI and set an HTTPS or local endpoint and model.";
+            return false;
+        }
+        HotkeyStatusMessage = "";
         _settings.Update(settings =>
         {
             settings.HistoryMaxCount = Math.Max(1, HistoryMaxCount);
             settings.MonitoringPaused = MonitoringPaused;
+            settings.TranslateOnCopy = TranslateOnCopy;
+            settings.PasteTranslation = PasteTranslation;
+            settings.ReverseAutomatically = ReverseAutomatically;
+            settings.CopySource = CopySource;
+            settings.CopyTarget = CopyTarget;
             settings.LaunchAtLoginEnabled = LaunchAtLoginEnabled;
             settings.DedupConsecutiveEnabled = DedupConsecutiveEnabled;
             settings.AutoCloseDrawerEnabled = AutoCloseDrawerEnabled;
@@ -112,7 +151,7 @@ public partial class SettingsViewModel : ObservableObject
             }
         });
         _startupService.SetEnabled(LaunchAtLoginEnabled);
-        HotkeyStatusMessage = "";
+        return HotkeyStatusMessage == "";
     }
 
     [RelayCommand]
@@ -132,9 +171,26 @@ public partial class SettingsViewModel : ObservableObject
         }
     }
 
-    public void SetHotkey(HotkeyDefinition hotkey)
+    public void SetHotkey(HotkeyDefinition hotkey, string slot)
     {
-        _settings.Update(settings => settings.ToggleDrawerHotkey = hotkey);
-        HotkeyDisplayText = hotkey.DisplayText;
+        var s = _settings.Current;
+        if (CopyTranslation.IsReserved(hotkey) || hotkey == s.ScreenshotOcrHotkey ||
+            (slot != "copy" && hotkey == s.CopyTranslationHotkey) ||
+            (slot != "paste" && hotkey == s.PasteTranslationHotkey) ||
+            (slot != "drawer" && hotkey == s.ToggleDrawerHotkey))
+        {
+            HotkeyStatusMessage = "Reserved or duplicate shortcut.";
+            return;
+        }
+        HotkeyStatusMessage = "";
+        if (slot == "copy") s.CopyTranslationHotkey = hotkey;
+        else if (slot == "paste") s.PasteTranslationHotkey = hotkey;
+        else s.ToggleDrawerHotkey = hotkey;
+        CopyShortcut = s.CopyTranslationHotkey.DisplayText;
+        PasteShortcut = s.PasteTranslationHotkey.DisplayText;
+        HotkeyDisplayText = s.ToggleDrawerHotkey.DisplayText;
+        var edited = (TranslateOnCopy, PasteTranslation, MonitoringPaused);
+        _settings.Save();
+        (TranslateOnCopy, PasteTranslation, MonitoringPaused) = edited;
     }
 }

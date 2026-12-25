@@ -21,6 +21,7 @@ public partial class App : Application
     private MessageWindow? _messageWindow;
     private HotkeyService? _hotkeyService;
     private TrayService? _trayService;
+    private CopyTranslationService? _translation;
     private ClipRepository? _repository;
     private DrawerWindow? _drawerWindow;
     private SettingsWindow? _settingsWindow;
@@ -32,7 +33,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        _singleInstanceMutex = new Mutex(initiallyOwned: true, "Clipwell.Win.SingleInstance", out var createdNew);
+        _singleInstanceMutex = new Mutex(initiallyOwned: true, "CopyAll.Win.SingleInstance", out var createdNew);
         if (!createdNew)
         {
             Shutdown();
@@ -88,6 +89,10 @@ public partial class App : Application
             }
         };
 
+        _translation = new CopyTranslationService(settings, monitor, aiService, _messageWindow);
+        _hotkeyService.ToggleCopyRequested += (_, _) => _translation.ToggleCopy();
+        _hotkeyService.TogglePasteRequested += (_, _) => _translation.TogglePaste();
+
         var startupService = new StartupService();
         _settingsViewModel = new SettingsViewModel(settings, startupService, _hotkeyService, aiService);
 
@@ -96,6 +101,8 @@ public partial class App : Application
             toggleDrawer: () => _drawerWindow.Toggle(),
             openSettings: ShowSettingsWindow,
             openVocabulary: ShowVocabularyWindow,
+            toggleCopy: _translation.ToggleCopy,
+            togglePaste: _translation.TogglePaste,
             quit: Shutdown);
     }
 
@@ -123,6 +130,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _translation?.Dispose();
         _trayService?.Dispose();
         _hotkeyService?.Dispose();
         _messageWindow?.Dispose();

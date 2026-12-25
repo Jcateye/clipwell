@@ -17,6 +17,8 @@ public sealed class HotkeyService : IDisposable
     private readonly SettingsStore _settings;
     private readonly HashSet<int> _registeredIds = [];
 
+    public event EventHandler? ToggleCopyRequested;
+    public event EventHandler? TogglePasteRequested;
     public event EventHandler? ToggleDrawerRequested;
     public event EventHandler? ScreenshotOcrRequested;
     public event EventHandler<HotkeyDefinition>? RegistrationFailed;
@@ -30,6 +32,8 @@ public sealed class HotkeyService : IDisposable
         {
             switch (id)
             {
+                case 3: ToggleCopyRequested?.Invoke(this, EventArgs.Empty); break;
+                case 4: TogglePasteRequested?.Invoke(this, EventArgs.Empty); break;
                 case ToggleDrawerHotkeyId:
                     ToggleDrawerRequested?.Invoke(this, EventArgs.Empty);
                     break;
@@ -46,6 +50,8 @@ public sealed class HotkeyService : IDisposable
     {
         Unregister();
         RegisterOne(ToggleDrawerHotkeyId, _settings.Current.ToggleDrawerHotkey);
+        RegisterOne(3, _settings.Current.CopyTranslationHotkey);
+        RegisterOne(4, _settings.Current.PasteTranslationHotkey);
         if (_settings.Current.ProEnabled)
         {
             RegisterOne(ScreenshotOcrHotkeyId, _settings.Current.ScreenshotOcrHotkey);
@@ -54,7 +60,7 @@ public sealed class HotkeyService : IDisposable
 
     private void RegisterOne(int id, HotkeyDefinition hotkey)
     {
-        if (NativeMethods.RegisterHotKey(_messageWindow.Handle, id, hotkey.Modifiers, hotkey.Key))
+        if (NativeMethods.RegisterHotKey(_messageWindow.Handle, id, hotkey.Modifiers | 0x4000, hotkey.Key))
         {
             _registeredIds.Add(id);
         }

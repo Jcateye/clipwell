@@ -20,7 +20,7 @@ public sealed class TrayService : IDisposable
         Action toggleDrawer,
         Action openSettings,
         Action openVocabulary,
-        Action quit)
+        Action toggleCopy, Action togglePaste, Action quit)
     {
         _pauseItem = new MenuItem
         {
@@ -42,12 +42,28 @@ public sealed class TrayService : IDisposable
         var vocabularyItem = new MenuItem { Header = "Vocabulary..." };
         vocabularyItem.Click += (_, _) => openVocabulary();
 
-        var quitItem = new MenuItem { Header = "Quit Clipwell" };
+        var quitItem = new MenuItem { Header = "Quit CopyAll" };
         quitItem.Click += (_, _) => quit();
 
         var menu = new ContextMenu();
         menu.Items.Add(toggleItem);
         menu.Items.Add(_pauseItem);
+        var copy = new MenuItem { Header = "Translate on Copy" };
+        var paste = new MenuItem { Header = "Paste Translation" };
+        copy.Click += (_, _) => toggleCopy();
+        paste.Click += (_, _) => togglePaste();
+        void Refresh()
+        {
+            var s = settings.Current;
+            copy.IsChecked = s.TranslateOnCopy;
+            paste.IsChecked = s.PasteTranslation;
+            copy.InputGestureText = s.CopyTranslationHotkey.DisplayText;
+            paste.InputGestureText = s.PasteTranslationHotkey.DisplayText;
+        }
+        Refresh();
+        settings.SettingsChanged += (_, _) => Refresh();
+        menu.Items.Add(copy);
+        menu.Items.Add(paste);
         menu.Items.Add(vocabularyItem);
         menu.Items.Add(settingsItem);
         menu.Items.Add(new Separator());
@@ -55,7 +71,7 @@ public sealed class TrayService : IDisposable
 
         _trayIcon = new TaskbarIcon
         {
-            ToolTipText = "Clipwell",
+            ToolTipText = "CopyAll",
             ContextMenu = menu,
         };
         var iconUri = new Uri("pack://application:,,,/Assets/clipwell.ico", UriKind.Absolute);

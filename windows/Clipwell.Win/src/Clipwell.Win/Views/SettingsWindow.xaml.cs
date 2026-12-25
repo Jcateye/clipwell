@@ -16,7 +16,7 @@ public partial class SettingsWindow : Window
         DataContext = viewModel;
     }
 
-    private void OnSaveClicked(object sender, RoutedEventArgs e) => Close();
+    private void OnSaveClicked(object sender, RoutedEventArgs e) { if (_viewModel.Save()) Close(); }
 
     private void OnHotkeyBoxKeyDown(object sender, KeyEventArgs e)
     {
@@ -39,6 +39,6 @@ public partial class SettingsWindow : Window
         }
 
         var virtualKey = (uint)KeyInterop.VirtualKeyFromKey(key);
-        _viewModel.SetHotkey(new HotkeyDefinition(modifiers, virtualKey));
+        _viewModel.SetHotkey(new HotkeyDefinition(modifiers, virtualKey), (sender as FrameworkElement)?.Tag as string ?? "drawer");
     }
 }

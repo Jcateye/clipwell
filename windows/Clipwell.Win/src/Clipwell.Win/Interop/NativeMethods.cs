@@ -4,6 +4,9 @@ namespace Clipwell.Win.Interop;
 
 internal static class NativeMethods
 {
+    [DllImport("user32.dll")]
+    internal static extern uint GetClipboardSequenceNumber();
+
     public const int WM_CLIPBOARDUPDATE = 0x031D;
     public const int WM_HOTKEY = 0x0312;
 

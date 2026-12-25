@@ -1,7 +1,8 @@
 namespace Clipwell.Core.Data;
 
 /// <summary>
-/// Resolves the application data layout: %APPDATA%\Clipwell\{clips.sqlite, payloads\, settings.json}.
+/// Resolves the application data layout under the legacy path
+/// %APPDATA%\Clipwell\{clips.sqlite, payloads\, settings.json}.
 /// Mirrors the macOS layout under ~/Library/Application Support/ClipboardDrawer/.
 /// The root is injectable so tests can point at a temp directory.
 /// </summary>

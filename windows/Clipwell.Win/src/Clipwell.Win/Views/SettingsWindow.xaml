@@ -1,15 +1,15 @@
 <Window x:Class="Clipwell.Win.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Clipwell Settings"
-        Width="480" Height="520"
+        Title="CopyAll Settings"
+        Width="565" Height="548"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize">
     <DockPanel Margin="16">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
             <TextBlock Text="{Binding HotkeyStatusMessage}" Foreground="OrangeRed"
                        VerticalAlignment="Center" Margin="0,0,12,0" />
-            <Button Content="Save" Padding="20,6" Command="{Binding SaveCommand}" Click="OnSaveClicked" />
+            <Button Content="Save" Padding="20,6" Click="OnSaveClicked" />
         </StackPanel>
 
         <TabControl>
@@ -41,6 +41,22 @@
                 </StackPanel>
             </TabItem>
 
+            <TabItem Header="Translate">
+                <StackPanel Margin="16">
+                    <CheckBox Content="Translate on Copy" IsChecked="{Binding TranslateOnCopy}" />
+                    <TextBlock Text="When enabled, copied text goes to the AI endpoint in the AI tab. Provider charges may apply. Pause before copying sensitive text." TextWrapping="Wrap" Foreground="#80500A" Margin="0,6,0,14" />
+                    <CheckBox Content="Paste Translation" IsChecked="{Binding PasteTranslation}" />
+                    <TextBlock Text="Temporarily replace the clipboard when a translation is ready. Turn off to restore the original." TextWrapping="Wrap" Margin="0,6,0,16"/>
+                    <TextBlock Text="From                                      To" Margin="0,0,0,6"/>
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding CopySource}" Width="185"/>
+                        <Button Content="⇄" ToolTip="Swap languages" Command="{Binding SwapLanguagesCommand}" Width="44" Margin="7,0"/>
+                        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding CopyTarget}" Width="185"/>
+                    </StackPanel>
+                    <CheckBox Content="Automatically reverse for the other language" IsChecked="{Binding ReverseAutomatically}" Margin="0,14"/>
+                    <TextBlock Text="Change global shortcuts on the Hotkey tab. Ctrl+C and Ctrl+V keep working as usual." TextWrapping="Wrap" Foreground="Gray"/>
+                </StackPanel>
+            </TabItem>
             <TabItem Header="Hotkey">
                 <StackPanel Margin="12">
                     <TextBlock Text="Toggle drawer" Margin="0,4" />
@@ -48,6 +64,10 @@
                              Width="200" HorizontalAlignment="Left"
                              PreviewKeyDown="OnHotkeyBoxKeyDown"
                              ToolTip="Click and press the new key combination" />
+                    <TextBlock Text="Translate on Copy" Margin="0,12,0,4" />
+                    <TextBox Tag="copy" Text="{Binding CopyShortcut, Mode=OneWay}" IsReadOnly="True" Width="200" HorizontalAlignment="Left" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                    <TextBlock Text="Paste Translation" Margin="0,12,0,4" />
+                    <TextBox Tag="paste" Text="{Binding PasteShortcut, Mode=OneWay}" IsReadOnly="True" Width="200" HorizontalAlignment="Left" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
                     <TextBlock Text="Click the box and press a combination like Ctrl+Shift+V."
                                Foreground="Gray" Margin="0,8,0,0" TextWrapping="Wrap" />
                     <CheckBox Content="Auto-paste after restoring a clip" IsChecked="{Binding AutoPasteEnabled}" Margin="0,16,0,4" />
@@ -74,9 +94,9 @@
                 </StackPanel>
             </TabItem>
 
-            <TabItem Header="Pro">
+            <TabItem Header="Tools">
                 <StackPanel Margin="12">
-                    <CheckBox Content="Enable Pro features (OCR, vocabulary)" IsChecked="{Binding ProEnabled}" Margin="0,4" />
+                    <CheckBox Content="Enable advanced tools" IsChecked="{Binding ProEnabled}" Margin="0,4" />
                     <CheckBox Content="Auto-OCR copied images" IsChecked="{Binding AutoOcrImagesEnabled}" Margin="0,4" />
                     <CheckBox Content="Vocabulary collection" IsChecked="{Binding ProVocabularyEnabled}" Margin="0,4" />
                     <TextBlock Text="OCR languages (BCP-47 tags, comma separated)" Margin="0,12,0,4" />

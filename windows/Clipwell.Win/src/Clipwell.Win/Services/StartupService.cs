@@ -9,14 +9,15 @@ namespace Clipwell.Win.Services;
 public sealed class StartupService
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "Clipwell";
+    private const string ValueName = "CopyAll";
+    private const string LegacyValueName = "Clipwell";
 
     public bool IsEnabled
     {
         get
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath);
-            return key?.GetValue(ValueName) is string;
+            return key?.GetValue(ValueName) is string || key?.GetValue(LegacyValueName) is string;
         }
     }
 
@@ -29,11 +30,13 @@ public sealed class StartupService
             if (!string.IsNullOrEmpty(exePath))
             {
                 key.SetValue(ValueName, $"\"{exePath}\"");
+                key.DeleteValue(LegacyValueName, throwOnMissingValue: false);
             }
         }
         else
         {
             key.DeleteValue(ValueName, throwOnMissingValue: false);
+            key.DeleteValue(LegacyValueName, throwOnMissingValue: false);
         }
     }
 }

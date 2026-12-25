@@ -17,7 +17,7 @@ on:
         default: 1.0.0.0
         type: string
   push:
-    branches: [main]
+    branches: [main, release/windows-1.1.0]
     paths:
       - "windows/**"
       - ".github/workflows/windows-build.yml"
@@ -44,6 +44,9 @@ jobs:
 
       - name: Test
         run: dotnet test tests/Clipwell.Core.Tests -c Release --no-build
+
+      - name: Check native clipboard and translation on the Windows runner
+        run: dotnet run --project tests/CopyAll.Windows.Smoke -c Release
 
       - name: Publish
         run: dotnet publish src/Clipwell.Win -c Release -r win-x64 --self-contained false -o publish
@@ -74,7 +77,7 @@ jobs:
         run: |
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" `
             /DPublishDir="$PWD\publish-sc" `
-            /DAppVersion="1.0.0" `
+            /DAppVersion="1.1.0" `
             installer\clipwell.iss
 
       - name: Upload installer

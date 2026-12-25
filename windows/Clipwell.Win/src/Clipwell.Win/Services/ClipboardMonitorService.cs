@@ -25,7 +25,13 @@ public sealed class ClipboardMonitorService
     /// <summary>Hash of content this app itself just restored to the clipboard; skipped once.</summary>
     private string? _selfCopyHash;
 
+    public event Action<ParsedClip, uint>? Copied;
     public event EventHandler<ClipItem>? ClipCaptured;
+    private uint? _ownSequence;
+    private uint _pending;
+    private string? _source;
+
+    public void MarkOwnWrite(uint sequence) => _ownSequence = sequence;
 
     public ClipboardMonitorService(
         MessageWindow messageWindow,
@@ -52,6 +58,10 @@ public sealed class ClipboardMonitorService
         {
             // Many apps fire WM_CLIPBOARDUPDATE multiple times per copy; coalesce.
             _debounceTimer.Stop();
+            var sequence = NativeMethods.GetClipboardSequenceNumber();
+            if (sequence == _ownSequence || settings.Current.MonitoringPaused) return;
+            _pending = sequence;
+            _source = _foregroundApp.ForegroundAppName();
             _debounceTimer.Start();
         };
         messageWindow.StartClipboardListener();
@@ -66,7 +76,9 @@ public sealed class ClipboardMonitorService
             return;
         }
 
-        var sourceApp = _foregroundApp.ForegroundAppName();
+        var sequence = _pending;
+        if (sequence != NativeMethods.GetClipboardSequenceNumber() || sequence == _ownSequence) return;
+        var sourceApp = _source;
         if (_settings.ShouldIgnoreApp(sourceApp))
         {
             return;
@@ -78,12 +90,15 @@ public sealed class ClipboardMonitorService
             return;
         }
 
-        if (_selfCopyHash == parsed.ContentHash)
+        if (sequence != NativeMethods.GetClipboardSequenceNumber()) return;
+        var self = _selfCopyHash;
+        _selfCopyHash = null;
+        if (self == parsed.ContentHash)
         {
-            _selfCopyHash = null;
             return;
         }
 
+        Copied?.Invoke(parsed, sequence);
         if (_settings.Current.DedupConsecutiveEnabled &&
             _repository.LatestClip()?.ContentHash == parsed.ContentHash)
         {

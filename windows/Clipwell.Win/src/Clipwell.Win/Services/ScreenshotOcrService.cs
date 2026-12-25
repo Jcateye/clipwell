@@ -45,7 +45,7 @@ public sealed class ScreenshotOcrService
 
         var imageClip = ClipItem.CreateNew(
             ClipType.Media, plainText: null, payloadPath: null,
-            sourceApp: "Clipwell Screenshot", contentHash: ContentHasher.Hash(pngData));
+            sourceApp: "CopyAll Screenshot", contentHash: ContentHasher.Hash(pngData));
         var payloadPath = _payloadStore.Save(imageClip.Id, "png", pngData);
         imageClip = imageClip with { PayloadPath = payloadPath };
         _repository.Insert(imageClip);
@@ -58,7 +58,7 @@ public sealed class ScreenshotOcrService
         }
         var textClip = ClipItem.CreateNew(
             ClipType.Text, text, payloadPath: null,
-            sourceApp: "Clipwell Screenshot", contentHash: ContentHasher.Hash(text),
+            sourceApp: "CopyAll Screenshot", contentHash: ContentHasher.Hash(text),
             origin: ClipOrigin.ProDerived, derivedFromClipId: imageClip.Id);
         _repository.Insert(textClip);
         ClipSaved?.Invoke(this, textClip);

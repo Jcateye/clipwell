@@ -46,7 +46,7 @@ public sealed record HotkeyDefinition(uint Modifiers, uint Key)
 }
 
 /// <summary>
-/// User settings persisted to %APPDATA%\Clipwell\settings.json.
+/// User settings persisted to the legacy path %APPDATA%\Clipwell\settings.json.
 /// Field set mirrors the MVP-relevant keys of the macOS SettingsStore.
 /// </summary>
 public sealed class AppSettings
@@ -55,6 +55,13 @@ public sealed class AppSettings
     public bool MonitoringPaused { get; set; }
     public bool LaunchAtLoginEnabled { get; set; }
     public HotkeyDefinition ToggleDrawerHotkey { get; set; } = HotkeyDefinition.DefaultToggleDrawer;
+    public bool TranslateOnCopy { get; set; }
+    public bool PasteTranslation { get; set; }
+    public bool ReverseAutomatically { get; set; }
+    public string CopySource { get; set; } = "Simplified Chinese";
+    public string CopyTarget { get; set; } = "English";
+    public HotkeyDefinition CopyTranslationHotkey { get; set; } = new(3, 0x43);
+    public HotkeyDefinition PasteTranslationHotkey { get; set; } = new(3, 0x56);
     public bool DedupConsecutiveEnabled { get; set; } = true;
     public bool AutoPasteEnabled { get; set; }
     public bool AutoCloseDrawerEnabled { get; set; } = true;

@@ -13,8 +13,8 @@ public sealed record VocabularyItem(
     string? SourceClipId);
 
 /// <summary>
-/// JSON-array store at %APPDATA%\Clipwell\vocabulary.json (mac: vocabulary.json under
-/// Application Support). Deduplicates on normalized (lowercased, trimmed) text.
+/// JSON-array store under the legacy path %APPDATA%\Clipwell\vocabulary.json
+/// (mac: vocabulary.json under Application Support). Deduplicates on normalized text.
 /// </summary>
 public sealed class VocabularyStore
 {

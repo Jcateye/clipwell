@@ -19,7 +19,7 @@ public sealed class MessageWindow : IDisposable
 
     public MessageWindow()
     {
-        var parameters = new HwndSourceParameters("ClipwellMessageWindow")
+        var parameters = new HwndSourceParameters("CopyAllMessageWindow")
         {
             Width = 0,
             Height = 0,
