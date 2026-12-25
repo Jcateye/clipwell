@@ -74,14 +74,16 @@ public sealed class TrayService : IDisposable
             ToolTipText = "CopyAll",
             ContextMenu = menu,
         };
-        var iconUri = new Uri("pack://application:,,,/Assets/clipwell.ico", UriKind.Absolute);
+        var iconUri = new Uri("pack://application:,,,/Clipwell;component/Assets/clipwell.ico", UriKind.Absolute);
         try
         {
             _trayIcon.IconSource = new System.Windows.Media.Imaging.BitmapImage(iconUri);
         }
-        catch (IOException)
+        catch (Exception error) when (error is IOException or FileFormatException or NotSupportedException)
         {
-            // Missing icon asset: tray still works with the default icon.
+            _trayIcon.IconSource = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(
+                System.Drawing.SystemIcons.Application.Handle, Int32Rect.Empty,
+                System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
         }
         _trayIcon.LeftClickCommand = new RelayActionCommand(toggleDrawer);
         _trayIcon.ForceCreate();

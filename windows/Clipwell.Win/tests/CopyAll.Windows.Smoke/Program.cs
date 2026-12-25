@@ -35,6 +35,9 @@ class Program
         var ai = new OpenAICompatibleTextAIService(() => new OpenAICompatibleConfig("https://test.invalid/v1", "", "test"), new HttpClient(handler));
         using var service = new CopyTranslationService(store, monitor, ai, messages);
         using var keys = new HotkeyService(messages, store);
+        var icon = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Clipwell;component/Assets/clipwell.ico"));
+        if (icon.PixelWidth < 16) throw new Exception("Missing icon.");
+        using var tray = new TrayService(store, () => {}, () => {}, () => {}, service.ToggleCopy, service.TogglePaste, () => {});
         Clipboard.SetText("你好");
         for (int i = 0; i < 60 && handler.Count == 0; i++) await Task.Delay(100);
         await Task.Delay(500);
