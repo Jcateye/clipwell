@@ -57,6 +57,5 @@ jobs:
           name=CopyAll-Setup-1.1.0.exe
           unzip -j package.zip "$name"
           echo "$SHA  $name" | sha256sum -c
-          gh release create windows-v1.1.0 "$name" --repo "$GITHUB_REPOSITORY" --target 0e25ade3ec43a46b41d102fbf487d3f20ee6c9aa --title 'CopyAll for Windows 1.1.0' --notes "Windows x64 installer with the .NET runtime included. Use Ctrl+Alt+C for Translate on Copy and Ctrl+Alt+V for Paste Translation. Both start off. Automatic translation sends copied text to the OpenAI-compatible endpoint you configure. Provider fees may apply. This installer is not Authenticode signed.
-
-          SHA-256 $SHA"
+          test "$SHA" = "01f911a103d2f6c8f0ef06b807701da9ad399c452bfaec0781e5afdb9dd1b38c"
+          gh release upload windows-v1.1.0 "$name" --repo "$GITHUB_REPOSITORY"
